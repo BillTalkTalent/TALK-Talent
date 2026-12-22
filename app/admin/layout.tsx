@@ -69,7 +69,6 @@ export default async function AdminLayout({ children }: { children: React.ReactN
           { href: '/admin/guest-rsvps',   label: 'Guest RSVPs' },
           { href: '/admin/jobs',          label: 'Jobs' },
           { href: '/admin/vendors',       label: 'Vendors' },
-          { href: '/admin/founders',      label: 'Founders Hub' },
           { href: '/admin/newsletter',    label: 'Newsletter' },
           { href: '/admin/email',         label: 'Email Members' },
           { href: '/admin/forum',          label: 'Forum' },

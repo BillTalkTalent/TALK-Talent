@@ -5,9 +5,8 @@ import Link from 'next/link'
 import { format } from 'date-fns'
 import { Input } from '@/components/ui/input'
 import type { Profile } from '@/lib/supabase/types'
-import { Shield, Star, User, ChevronDown, Trash2, Search, ChevronLeft, ChevronRight, Crown, Download, Flag, Mail, Loader2 } from 'lucide-react'
+import { Shield, Star, User, ChevronDown, Trash2, Search, ChevronLeft, ChevronRight, Crown, Download } from 'lucide-react'
 import { cn } from '@/lib/utils'
-import { toast } from 'sonner'
 import EditMemberDialog from './edit-member-dialog'
 import ConvertToVendorDialog from './convert-to-vendor-dialog'
 import type { UpdateProfileState, ConvertToVendorState } from './page'
@@ -20,8 +19,6 @@ interface MembersTableProps {
   vendors: VendorOption[]
   setRole: (id: string, role: Role) => Promise<void>
   setSuperAdmin: (id: string, value: boolean) => Promise<void>
-  setFoundingMember: (id: string, value: boolean) => Promise<void>
-  resendFoundersWelcome: (id: string) => Promise<void>
   suspendMember: (id: string) => Promise<void>
   updateMemberProfile: (id: string, prevState: UpdateProfileState, formData: FormData) => Promise<UpdateProfileState>
   convertToVendor: (id: string, prevState: ConvertToVendorState, formData: FormData) => Promise<ConvertToVendorState>
@@ -136,82 +133,11 @@ function SuperAdminToggle({
   )
 }
 
-function FoundingMemberToggle({
-  member,
-  setFoundingMember,
-}: {
-  member: Profile
-  setFoundingMember: (id: string, value: boolean) => Promise<void>
-}) {
-  const [saving, setSaving] = useState(false)
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  const isFounding = !!(member as any).is_founding_member
-
-  async function toggle() {
-    setSaving(true)
-    await setFoundingMember(member.id, !isFounding)
-    setSaving(false)
-  }
-
-  return (
-    <button
-      type="button"
-      onClick={toggle}
-      disabled={saving}
-      title={isFounding ? 'Remove from Founders Hub' : 'Add to Founders Hub'}
-      className={cn(
-        'flex items-center gap-1 px-1.5 py-0.5 rounded-lg border text-[10px] font-bold transition-colors disabled:opacity-40',
-        isFounding
-          ? 'bg-indigo-100 text-indigo-700 border-indigo-300 hover:bg-indigo-200'
-          : 'bg-white text-zinc-300 border-zinc-200 hover:text-indigo-500 hover:border-indigo-200'
-      )}
-    >
-      <Flag className="size-2.5" />
-    </button>
-  )
-}
-
-function ResendFoundersWelcomeButton({
-  member,
-  resendFoundersWelcome,
-}: {
-  member: Profile
-  resendFoundersWelcome: (id: string) => Promise<void>
-}) {
-  const [sending, setSending] = useState(false)
-
-  async function send() {
-    setSending(true)
-    try {
-      await resendFoundersWelcome(member.id)
-      toast.success(`Welcome email sent to ${member.full_name ?? member.email}.`)
-    } catch {
-      toast.error('Failed to send.')
-    } finally {
-      setSending(false)
-    }
-  }
-
-  return (
-    <button
-      type="button"
-      onClick={send}
-      disabled={sending}
-      title="Resend Founders Hub welcome email"
-      className="flex items-center justify-center size-5 rounded-lg text-zinc-300 hover:text-indigo-600 transition-colors disabled:opacity-40"
-    >
-      {sending ? <Loader2 className="size-2.5 animate-spin" /> : <Mail className="size-2.5" />}
-    </button>
-  )
-}
-
 export default function MembersTable({
   members,
   vendors,
   setRole,
   setSuperAdmin,
-  setFoundingMember,
-  resendFoundersWelcome,
   suspendMember,
   updateMemberProfile,
   convertToVendor,
@@ -305,13 +231,6 @@ export default function MembersTable({
                           setSuperAdmin={setSuperAdmin}
                           disabled={member.id === currentUserId}
                         />
-                      )}
-                      {isSuperAdmin && (
-                        <FoundingMemberToggle member={member} setFoundingMember={setFoundingMember} />
-                      )}
-                      {/* eslint-disable-next-line @typescript-eslint/no-explicit-any */}
-                      {isSuperAdmin && (member as any).is_founding_member && (
-                        <ResendFoundersWelcomeButton member={member} resendFoundersWelcome={resendFoundersWelcome} />
                       )}
                     </div>
                   </td>
