@@ -24,9 +24,12 @@ export default async function RequestMentorshipPage({
 
   const [mentorProfileResult, mentorUserResult, areasResult, myPendingResult] =
     await Promise.all([
+      // mentorship_area_selections.user_id references profiles(id), not
+      // mentorship_profiles, so there's no FK PostgREST can embed on —
+      // fetched separately below instead of nesting it in this select.
       db
         .from("mentorship_profiles")
-        .select("*, mentorship_area_selections(*)")
+        .select("*")
         .eq("user_id", mentorId)
         .eq("is_mentor", true)
         .eq("is_active", true)
@@ -51,16 +54,18 @@ export default async function RequestMentorshipPage({
 
   if (!mentorProfileResult.data) notFound();
 
-  const mentor = mentorProfileResult.data as {
-    mentorship_area_selections: MentorshipAreaSelection[];
-  };
   const mentorUser = mentorUserResult.data as Profile;
   const allAreas: MentorshipArea[] = areasResult.data ?? [];
   const pendingAreaIds = new Set(((myPendingResult.data ?? []) as { area_id: string }[]).map((r) => r.area_id));
 
+  const { data: mentorSelections } = await db
+    .from("mentorship_area_selections")
+    .select("*")
+    .eq("user_id", mentorId);
+
   // Only show areas this mentor offers
   const mentorAreaIds = new Set(
-    mentor.mentorship_area_selections
+    ((mentorSelections ?? []) as MentorshipAreaSelection[])
       .filter((s) => s.as_mentor)
       .map((s) => s.area_id)
   );

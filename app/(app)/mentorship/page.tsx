@@ -24,12 +24,16 @@ export default async function MentorshipPage() {
       .from("mentorship_areas")
       .select("*")
       .order("sort_order", { ascending: true }),
+    // mentorship_area_selections.user_id references profiles(id), not
+    // mentorship_profiles, so there's no FK PostgREST can embed on —
+    // fetch selections separately below and merge them in instead of
+    // nesting them in this select (which errors with no matching
+    // relationship and silently renders as zero mentors available).
     db
       .from("mentorship_profiles")
       .select(`
         *,
-        profiles (id, full_name, avatar_url, title, company),
-        mentorship_area_selections (*)
+        profiles (id, full_name, avatar_url, title, company)
       `)
       .eq("is_mentor", true)
       .eq("is_active", true),
@@ -43,8 +47,23 @@ export default async function MentorshipPage() {
   ]);
 
   const areas: MentorshipArea[] = areasResult.data ?? [];
-  const mentors: MentorWithProfile[] = (mentorsResult.data ?? []) as MentorWithProfile[];
+  const mentorRows = (mentorsResult.data ?? []) as Omit<MentorWithProfile, "mentorship_area_selections">[];
   const myProfile = myProfileResult.data as MentorshipProfile | null;
+
+  const mentorUserIds = mentorRows.map((m) => m.user_id);
+  const { data: selectionsData } = mentorUserIds.length
+    ? await db.from("mentorship_area_selections").select("*").in("user_id", mentorUserIds)
+    : { data: [] };
+  const selectionsByUser = new Map<string, MentorshipAreaSelection[]>();
+  for (const sel of (selectionsData ?? []) as MentorshipAreaSelection[]) {
+    const list = selectionsByUser.get(sel.user_id) ?? [];
+    list.push(sel);
+    selectionsByUser.set(sel.user_id, list);
+  }
+  const mentors: MentorWithProfile[] = mentorRows.map((m) => ({
+    ...m,
+    mentorship_area_selections: selectionsByUser.get(m.user_id) ?? [],
+  }));
 
   const areaMap = Object.fromEntries(areas.map((a) => [a.id, a]));
 
