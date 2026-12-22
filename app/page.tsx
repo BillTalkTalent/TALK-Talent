@@ -175,7 +175,7 @@ export default async function LandingPage() {
           </h1>
 
           <p className="text-lg sm:text-xl text-white/70 max-w-2xl mx-auto mb-8 leading-relaxed">
-            TALK is a curated, invite-only network where talent acquisition leaders connect, learn, and grow together — away from the noise.
+            TALK is a curated, apply-and-approved network where talent acquisition leaders connect, learn, and grow together — away from the noise.
           </p>
 
           {/* Membership stats */}
