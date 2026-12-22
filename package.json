@@ -12,7 +12,7 @@
     "@anthropic-ai/sdk": "^0.116.0",
     "@base-ui/react": "^1.4.1",
     "@intercom/messenger-js-sdk": "^0.0.20",
-    "@sentry/nextjs": "^10.55.0",
+    "@sentry/nextjs": "^10.78.2",
     "@supabase/ssr": "^0.10.2",
     "@supabase/supabase-js": "^2.105.1",
     "@tiptap/extension-image": "^3.23.1",

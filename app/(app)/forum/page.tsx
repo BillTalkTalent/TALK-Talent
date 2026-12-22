@@ -177,7 +177,17 @@ export default async function ForumPage({
       </div>
 
       {/* Search bar */}
-      <ForumSearchInput defaultValue={query} />
+      <div className="flex items-center gap-3">
+        <div className="flex-1">
+          <ForumSearchInput defaultValue={query} />
+        </div>
+        <Link
+          href="/topics/suggest"
+          className="hidden sm:inline-flex items-center gap-1.5 rounded-xl px-4 py-2.5 text-sm font-semibold text-muted-foreground border border-border hover:bg-muted transition-colors shrink-0 whitespace-nowrap"
+        >
+          Suggest a topic
+        </Link>
+      </div>
 
       {/* Search results */}
       {query.length >= 2 ? (

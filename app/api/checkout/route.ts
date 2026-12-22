@@ -48,30 +48,41 @@ export async function POST(req: NextRequest) {
 
   const origin = req.headers.get('origin') ?? 'http://localhost:3000'
 
-  // Create Stripe Checkout Session
-  const session = await stripe.checkout.sessions.create({
-    mode: 'payment',
-    payment_method_types: ['card'],
-    line_items: [
+  // Create Stripe Checkout Session. Idempotency key is scoped to
+  // (event, user, existing registration row) so a double-click or a retried
+  // request reuses the same Checkout Session instead of spawning a second
+  // one the attendee could accidentally pay twice from.
+  try {
+    const session = await stripe.checkout.sessions.create(
       {
-        price_data: {
-          currency: event.currency ?? 'usd',
-          unit_amount: event.price,
-          product_data: {
-            name: event.title,
-            description: event.description ?? undefined,
+        mode: 'payment',
+        payment_method_types: ['card'],
+        line_items: [
+          {
+            price_data: {
+              currency: event.currency ?? 'usd',
+              unit_amount: event.price,
+              product_data: {
+                name: event.title,
+                description: event.description ?? undefined,
+              },
+            },
+            quantity: 1,
           },
+        ],
+        metadata: {
+          eventId,
+          userId: user.id,
         },
-        quantity: 1,
+        success_url: `${origin}/events/${eventId}?registered=true`,
+        cancel_url: `${origin}/events/${eventId}`,
       },
-    ],
-    metadata: {
-      eventId,
-      userId: user.id,
-    },
-    success_url: `${origin}/events/${eventId}?registered=true`,
-    cancel_url: `${origin}/events/${eventId}`,
-  })
+      { idempotencyKey: `checkout-${eventId}-${user.id}-${existing?.id ?? 'new'}` },
+    )
 
-  return NextResponse.json({ url: session.url })
+    return NextResponse.json({ url: session.url })
+  } catch (err) {
+    console.error('Stripe checkout session creation failed', err)
+    return NextResponse.json({ error: 'Could not start checkout — please try again in a moment.' }, { status: 500 })
+  }
 }

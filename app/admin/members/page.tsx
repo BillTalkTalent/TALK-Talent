@@ -12,6 +12,7 @@ import MembersTable from './members-table'
 import type { Profile } from '@/lib/supabase/types'
 import { RotateCcw, AlertCircle, AlertTriangle } from 'lucide-react'
 import { requireSuperAdmin } from '@/lib/admin-auth'
+import { buildMagicLink } from '@/lib/magic-link'
 
 export type UpdateProfileState = { error: string } | { ok: true } | null
 export type ConvertToVendorState = { error: string } | { ok: true } | null
@@ -216,6 +217,14 @@ async function reactivateMember(id: string) {
   try {
     await requireSuperAdmin()
     const supabase = await createClient()
+    const admin = createAdminClient()
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    const { data: profile } = await (supabase as any)
+      .from('profiles')
+      .select('email, full_name')
+      .eq('id', id)
+      .single()
+
     const { error } = await supabase.from('profiles').update({ status: 'approved', rejection_note: null }).eq('id', id)
     if (error) {
       throw new Error(error.message.includes('LinkedIn') ? error.message : `Failed to reactivate member: ${error.message}`)
@@ -223,6 +232,31 @@ async function reactivateMember(id: string) {
     // Auto-fill profile from legacy staging data (matched by linkedin_url)
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
     await (supabase as any).rpc('match_legacy_member', { p_profile_id: id })
+
+    // Unlike a first-time approval (app/admin/page.tsx's approveMember),
+    // reactivation had no notification at all until now — a member whose
+    // account got flipped back to approved (e.g. a converted vendor contact
+    // restored to membership) had no way to know except logging back in on
+    // a hunch. Same magic-link pattern, reactivation-specific copy.
+    if (profile?.email) {
+      try {
+        const origin = process.env.NEXT_PUBLIC_SITE_URL ?? 'https://www.talktalent.com'
+        const loginUrl = await buildMagicLink(admin, profile.email, `${origin}/dashboard`, origin)
+        const firstName = profile.full_name?.split(' ')[0] ?? 'there'
+        const resend = new Resend(process.env.RESEND_API_KEY)
+        const from = process.env.FROM_EMAIL ?? 'TALK Community <onboarding@resend.dev>'
+        await resend.emails.send({
+          from,
+          replyTo: process.env.REPLY_TO_EMAIL ?? 'bill@talktalent.com',
+          to: profile.email,
+          subject: "You're back in — welcome back to TALK",
+          html: `<p>Hi ${firstName},</p><p>Your TALK membership is active again — click below to sign in.</p><p><a href="${loginUrl}">Sign in to TALK</a></p>`,
+        })
+      } catch (err) {
+        console.error('[reactivateMember] email error:', err)
+      }
+    }
+
     revalidatePath('/admin/members')
   } catch (err) {
     // Same failure mode as approveMember (app/admin/page.tsx): an uncaught

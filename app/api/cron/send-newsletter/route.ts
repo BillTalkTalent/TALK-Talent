@@ -22,15 +22,22 @@ export async function GET(req: NextRequest) {
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   const adminDb = createAdminClient() as any
 
-  // Find newsletters scheduled for now (within the last 10 minutes)
+  // Find newsletters due to send. This cron runs every 10 minutes, but the
+  // catch-up window is intentionally much wider than that: a single missed
+  // run (a Vercel hiccup, a bad deploy) must not permanently strand a
+  // newsletter in 'scheduled' forever — see the Aug 2026 issue that sat
+  // stuck until this got noticed during an unrelated audit. The atomic
+  // claim below (status='scheduled' -> 'sending') still makes a stale,
+  // months-old row safe to pick up: it only sends once, whenever the next
+  // run finds it.
   const now = new Date()
-  const tenMinAgo = new Date(now.getTime() - 10 * 60 * 1000)
+  const catchUpWindowStart = new Date(now.getTime() - 48 * 60 * 60 * 1000)
 
   const { data: newsletters } = await adminDb
     .from('newsletters')
     .select('*')
     .eq('status', 'scheduled')
-    .gte('scheduled_for', tenMinAgo.toISOString())
+    .gte('scheduled_for', catchUpWindowStart.toISOString())
     .lte('scheduled_for', now.toISOString())
 
   if (!newsletters || newsletters.length === 0) {
@@ -55,6 +62,15 @@ export async function GET(req: NextRequest) {
 
   const results = []
   for (const newsletter of newsletters) {
+    // A newsletter more than an hour late means a cron cycle got missed —
+    // surface that to Sentry instead of letting it send silently, so a
+    // pattern of missed runs gets noticed instead of only being caught by
+    // chance during an unrelated audit.
+    const lateMs = now.getTime() - new Date(newsletter.scheduled_for).getTime()
+    if (lateMs > 60 * 60 * 1000) {
+      console.error(`Newsletter ${newsletter.id} ("${newsletter.subject}") sent ${Math.round(lateMs / 60000)} minutes late — the cron likely missed one or more scheduled runs.`)
+    }
+
     // Atomically claim this row before sending anything. Without this, if
     // this route ever runs twice close together for the same newsletter —
     // a Vercel cron retry, an overlapping invocation, anything — both runs
