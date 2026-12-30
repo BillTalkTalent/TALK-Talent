@@ -457,7 +457,7 @@ export default async function DashboardPage() {
 
       {/* Hero banner */}
       <div
-        className="relative overflow-hidden rounded-2xl p-8 text-white"
+        className="relative overflow-hidden rounded-2xl p-8 text-white h-56 flex flex-col justify-end"
         style={{ background: "linear-gradient(135deg, #0F1F35 0%, #162D4A 55%, #1A3A5C 100%)" }}
       >
         {/* Full-bleed rotating community photo/video backdrop */}
@@ -509,9 +509,6 @@ export default async function DashboardPage() {
           <p className="text-white/60 mt-1.5 text-sm">
             Here&apos;s what&apos;s happening in the TALK community today.
           </p>
-          {/* Spacer matching the removed "Ask TALK" bar's height, so the
-              banner keeps its original size without reintroducing it. */}
-          <div className="mt-5 h-11" aria-hidden="true" />
         </div>
       </div>
 
