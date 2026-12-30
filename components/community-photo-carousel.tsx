@@ -34,7 +34,7 @@ export default function CommunityPhotoCarousel({ photos }: { photos: CommunityPh
 
   return (
     <div
-      className="relative overflow-hidden rounded-2xl bg-card border border-border shadow-sm aspect-[16/7] group"
+      className="relative overflow-hidden rounded-2xl bg-card border border-border shadow-sm h-40 sm:h-48 group"
       onMouseEnter={() => setPaused(true)}
       onMouseLeave={() => setPaused(false)}
     >
@@ -61,10 +61,10 @@ export default function CommunityPhotoCarousel({ photos }: { photos: CommunityPh
       <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-black/0 to-black/0" />
 
       {(photo.caption || photo.uploader_name) && (
-        <div className="absolute bottom-0 left-0 right-0 p-4 text-white">
-          {photo.caption && <p className="text-sm font-medium">{photo.caption}</p>}
-          <p className="text-xs text-white/70 mt-0.5 flex items-center gap-1.5">
-            <Images className="size-3" />
+        <div className="absolute bottom-0 left-0 right-0 p-2.5 text-white">
+          {photo.caption && <p className="text-xs font-medium line-clamp-1">{photo.caption}</p>}
+          <p className="text-[10px] text-white/70 mt-0.5 flex items-center gap-1">
+            <Images className="size-2.5" />
             {[photo.uploader_name, photo.event_title].filter(Boolean).join(" · ")}
           </p>
         </div>
@@ -76,27 +76,27 @@ export default function CommunityPhotoCarousel({ photos }: { photos: CommunityPh
             type="button"
             aria-label="Previous photo"
             onClick={() => goTo(index - 1)}
-            className="absolute left-2 top-1/2 -translate-y-1/2 size-8 rounded-full bg-black/40 text-white flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity hover:bg-black/60"
+            className="absolute left-1.5 top-1/2 -translate-y-1/2 size-6 rounded-full bg-black/40 text-white flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity hover:bg-black/60"
           >
-            <ChevronLeft className="size-4" />
+            <ChevronLeft className="size-3.5" />
           </button>
           <button
             type="button"
             aria-label="Next photo"
             onClick={() => goTo(index + 1)}
-            className="absolute right-2 top-1/2 -translate-y-1/2 size-8 rounded-full bg-black/40 text-white flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity hover:bg-black/60"
+            className="absolute right-1.5 top-1/2 -translate-y-1/2 size-6 rounded-full bg-black/40 text-white flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity hover:bg-black/60"
           >
-            <ChevronRight className="size-4" />
+            <ChevronRight className="size-3.5" />
           </button>
-          <div className="absolute bottom-2.5 left-1/2 -translate-x-1/2 flex items-center gap-1.5">
+          <div className="absolute bottom-1.5 left-1/2 -translate-x-1/2 flex items-center gap-1">
             {photos.map((p, i) => (
               <button
                 key={p.id}
                 type="button"
                 aria-label={`Go to photo ${i + 1}`}
                 onClick={() => goTo(i)}
-                className={`size-1.5 rounded-full transition-all ${
-                  i === index ? "bg-white w-4" : "bg-white/50"
+                className={`size-1 rounded-full transition-all ${
+                  i === index ? "bg-white w-3" : "bg-white/50"
                 }`}
               />
             ))}
