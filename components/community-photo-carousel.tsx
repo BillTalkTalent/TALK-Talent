@@ -65,7 +65,7 @@ export default function CommunityPhotoCarousel({ photos }: { photos: CommunityPh
                 isActive && (
                   <video
                     src={photo.image_url}
-                    className="size-full object-cover"
+                    className="size-full object-cover object-top"
                     autoPlay
                     muted
                     loop
@@ -73,11 +73,14 @@ export default function CommunityPhotoCarousel({ photos }: { photos: CommunityPh
                   />
                 )
               ) : (
+                // Biased toward the top of the frame rather than dead-center —
+                // member photos are rarely square, and center-cropping a tall
+                // portrait into this wide a banner was cutting off faces.
                 // eslint-disable-next-line @next/next/no-img-element
                 <img
                   src={photo.image_url}
                   alt=""
-                  className={`size-full object-cover transition-transform ease-out ${
+                  className={`size-full object-cover object-top transition-transform ease-out ${
                     isActive ? "scale-110 duration-[6500ms]" : "scale-100 duration-0"
                   }`}
                 />

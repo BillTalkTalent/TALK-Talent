@@ -461,14 +461,16 @@ export default async function DashboardPage() {
         {/* Full-bleed rotating community photo/video backdrop */}
         {communityPhotos.length > 0 && <CommunityPhotoCarousel photos={communityPhotos} />}
 
-        {/* Navy scrim — dark over the text on the left so it stays legible,
-            fading out toward the right so the photo itself is actually visible.
-            pointer-events-none so clicks pass through to the photo backdrop below. */}
+        {/* Navy scrim — dark behind the text at the bottom-left so it stays
+            legible, fading out quickly toward the top and right so most of
+            the photo (faces are usually up top) is actually visible instead
+            of washed out. pointer-events-none so clicks pass through to the
+            photo backdrop below. */}
         <div
           className="absolute inset-0 pointer-events-none"
           style={{
             background: communityPhotos.length > 0
-              ? "linear-gradient(100deg, rgba(10,22,40,0.88) 0%, rgba(13,28,48,0.68) 30%, rgba(16,34,56,0.35) 60%, rgba(16,34,56,0.12) 100%)"
+              ? "linear-gradient(to top, rgba(10,22,40,0.85) 0%, rgba(10,22,40,0.45) 35%, rgba(10,22,40,0) 70%), linear-gradient(to right, rgba(10,22,40,0.5) 0%, rgba(10,22,40,0) 45%)"
               : "linear-gradient(135deg, #0F1F35 0%, #162D4A 55%, #1A3A5C 100%)",
           }}
         />
