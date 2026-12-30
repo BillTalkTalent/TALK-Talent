@@ -2,13 +2,15 @@ import Link from 'next/link'
 import {
   Users, CalendarDays, MessageSquare, Briefcase,
   GraduationCap, Building2, ArrowRight,
-  CheckCircle2, Lock, Zap, Globe, MapPin, Monitor
+  CheckCircle2, Lock, Zap, Globe, MapPin, Monitor, ExternalLink
 } from 'lucide-react'
 import { createAdminClient } from '@/lib/supabase/admin'
 import { formatInZone } from '@/lib/timezone'
 import { formatPrice } from '@/lib/format-price'
 import ScrollReveal from '@/components/scroll-reveal'
 import WorkshopBanner from '@/components/workshop-banner'
+import TaNewsTicker from '@/components/ta-news-ticker'
+import { parseIndustryNewsItems, type NewsletterNewsItem } from '@/lib/newsletter-news-items'
 
 // Renders per-request rather than being frozen into the static build — the
 // events section needs to reflect whatever's actually published right now,
@@ -110,11 +112,81 @@ async function getUpcomingEvents() {
   return data ?? []
 }
 
+// Industry News items from the last few sent newsletters, reused on the
+// landing page as signup bait — same parser as the member dashboard's
+// TA News ticker, just pointed at /signup instead of the source article.
+async function getTaNewsItems(): Promise<NewsletterNewsItem[]> {
+  const admin = createAdminClient()
+  const { data } = await admin
+    .from('newsletters')
+    .select('sections_json')
+    .eq('status', 'sent')
+    .order('sent_at', { ascending: false })
+    .limit(8)
+  return (
+    (data ?? []) as { sections_json: { industry_news?: string } | null }[]
+  )
+    .flatMap((nl) => parseIndustryNewsItems(nl.sections_json?.industry_news))
+    .slice(0, 24)
+}
+
+interface LandingCommunityPhoto {
+  id: string
+  url: string
+  caption: string | null
+}
+
+async function getRecentCommunityPhotos(): Promise<LandingCommunityPhoto[]> {
+  const admin = createAdminClient()
+  const { data } = await admin
+    .from('community_photos')
+    .select('id, image_path, caption, media_type')
+    .eq('status', 'approved')
+    .eq('media_type', 'image')
+    .order('created_at', { ascending: false })
+    .limit(20)
+  return ((data ?? []) as { id: string; image_path: string; caption: string | null }[]).map((p) => ({
+    id: p.id,
+    url: admin.storage.from('community-photos').getPublicUrl(p.image_path).data.publicUrl,
+    caption: p.caption,
+  }))
+}
+
+interface FeaturedMember {
+  id: string
+  full_name: string | null
+  avatar_url: string | null
+  linkedin_url: string | null
+  title: string | null
+  company: string | null
+}
+
+// "Meet our members" only shows members with both a photo and a LinkedIn
+// link on file — an incomplete profile would look broken in this format.
+async function getFeaturedMembers(): Promise<FeaturedMember[]> {
+  const admin = createAdminClient()
+  const { data } = await admin
+    .from('profiles')
+    .select('id, full_name, avatar_url, linkedin_url, title, company')
+    .eq('status', 'approved')
+    .eq('is_bot', false)
+    .not('avatar_url', 'is', null)
+    .neq('avatar_url', '')
+    .not('linkedin_url', 'is', null)
+    .neq('linkedin_url', '')
+    .order('created_at', { ascending: false })
+    .limit(30)
+  return data ?? []
+}
+
 export default async function LandingPage() {
-  const [upcomingEvents, heroStats, memberCompanies] = await Promise.all([
+  const [upcomingEvents, heroStats, memberCompanies, taNewsItems, communityPhotos, featuredMembers] = await Promise.all([
     getUpcomingEvents(),
     getHeroStats(),
     getMemberCompanies(),
+    getTaNewsItems(),
+    getRecentCommunityPhotos(),
+    getFeaturedMembers(),
   ])
 
   return (
@@ -231,29 +303,50 @@ export default async function LandingPage() {
             </div>
 
             {/* Mockup dashboard */}
-            <div className="p-5 space-y-4" style={{ background: N.pageBg }}>
+            <div className="p-5 space-y-3" style={{ background: N.pageBg }}>
 
-              {/* Banner */}
-              <div className="rounded-xl p-5 relative overflow-hidden" style={{ background: `linear-gradient(135deg, ${N.navA} 0%, ${N.navB} 55%, #1A3A5C 100%)` }}>
-                <div className="absolute right-4 top-4 size-24 rounded-full blur-2xl opacity-20" style={{ background: N.navy }} />
-                <div className="h-2.5 w-24 rounded mb-2" style={{ background: `${N.navyMid}80` }} />
-                <div className="h-5 w-56 rounded bg-white/80 mb-1.5" />
-                <div className="h-2.5 w-40 rounded bg-white/25" />
-              </div>
-
-              {/* Stats */}
-              <div className="grid grid-cols-4 gap-3">
+              {/* Stats — now at the top, compact */}
+              <div className="grid grid-cols-4 gap-2">
                 {[
                   { num: heroStats.members,     label: 'Members',    grad: `linear-gradient(135deg,${N.navy},${N.navyMid})` },
                   { num: heroStats.events,      label: 'Events',     grad: 'linear-gradient(135deg,#7c3aed,#8b5cf6)' },
                   { num: heroStats.discussions, label: 'Discussions',grad: 'linear-gradient(135deg,#0d9488,#14b8a6)' },
                   { num: heroStats.jobs,        label: 'Jobs',       grad: 'linear-gradient(135deg,#d97706,#f59e0b)' },
                 ].map(({ num, label, grad }) => (
-                  <div key={label} className="rounded-xl p-4 text-white relative overflow-hidden" style={{ background: grad }}>
-                    <div className="text-2xl font-black leading-none mb-1">{num}</div>
-                    <div className="text-[10px] text-white/70 font-medium">{label}</div>
+                  <div key={label} className="rounded-lg p-2.5 text-white relative overflow-hidden" style={{ background: grad }}>
+                    <div className="text-base font-black leading-none mb-1">{num}</div>
+                    <div className="text-[8px] text-white/70 font-medium">{label}</div>
                   </div>
                 ))}
+              </div>
+
+              {/* Banner — full-bleed photo backdrop behind the greeting */}
+              <div className="rounded-xl p-5 relative overflow-hidden" style={{ background: `linear-gradient(135deg, ${N.navA} 0%, ${N.navB} 55%, #1A3A5C 100%)` }}>
+                <div className="absolute inset-0 flex">
+                  <div className="h-full w-1/3 opacity-70" style={{ background: 'linear-gradient(135deg,#f97316,#f59e0b)' }} />
+                  <div className="h-full w-1/3 opacity-70" style={{ background: 'linear-gradient(135deg,#0d9488,#14b8a6)' }} />
+                  <div className="h-full w-1/3 opacity-70" style={{ background: 'linear-gradient(135deg,#7c3aed,#8b5cf6)' }} />
+                </div>
+                <div className="absolute inset-0" style={{ background: `linear-gradient(100deg, ${N.navA}E0 0%, ${N.navA}B0 35%, transparent 75%)` }} />
+                <div className="relative h-2.5 w-24 rounded mb-2" style={{ background: `${N.navyMid}80` }} />
+                <div className="relative h-5 w-56 rounded bg-white/80 mb-1.5" />
+                <div className="relative h-2.5 w-40 rounded bg-white/25" />
+              </div>
+
+              {/* TA News ticker */}
+              <div className="rounded-xl bg-white border overflow-hidden shadow-sm p-3" style={{ borderColor: N.border }}>
+                <div className="flex items-center gap-2 mb-2">
+                  <div className="size-4 rounded" style={{ background: `${N.navyMid}30` }} />
+                  <div className="h-2.5 w-16 rounded bg-zinc-200" />
+                </div>
+                <div className="flex gap-2">
+                  {[0, 1, 2].map((i) => (
+                    <div key={i} className="flex-1 rounded-lg p-2" style={{ background: N.pageBg }}>
+                      <div className="h-2 w-10 rounded mb-1.5" style={{ background: `${N.navyMid}50` }} />
+                      <div className="h-2 w-full rounded bg-zinc-200" />
+                    </div>
+                  ))}
+                </div>
               </div>
 
               {/* Content cards */}
@@ -313,6 +406,51 @@ export default async function LandingPage() {
             </div>
           </ScrollReveal>
         </div>
+      )}
+
+      {/* ── Meet our members ── */}
+      {featuredMembers.length > 0 && (
+        <section className="py-20 px-6 border-t" style={{ borderColor: N.border, background: N.pageBg }}>
+          <div className="max-w-6xl mx-auto">
+            <ScrollReveal className="text-center mb-10">
+              <h2 className="text-4xl font-black tracking-tight mb-4" style={{ color: N.text }}>Meet our members.</h2>
+              <p className="text-lg max-w-xl mx-auto" style={{ color: N.muted }}>
+                13,000+ TA leaders, from individual contributors to CHROs, across every industry.
+              </p>
+            </ScrollReveal>
+            <ScrollReveal>
+              <div className="overflow-hidden [mask-image:linear-gradient(90deg,transparent,black_4%,black_96%,transparent)]">
+                <div
+                  className="flex w-max gap-5 animate-marquee"
+                  style={{ '--marquee-duration': `${Math.max(60, featuredMembers.length * 8)}s` } as React.CSSProperties}
+                >
+                  {[...featuredMembers, ...featuredMembers].map((m, i) => (
+                    <a
+                      key={`${m.id}-${i}`}
+                      href={m.linkedin_url ?? undefined}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="shrink-0 w-48 rounded-2xl border p-5 text-center hover:shadow-md transition-all"
+                      style={{ background: N.cardBg, borderColor: N.border }}
+                    >
+                      {/* eslint-disable-next-line @next/next/no-img-element */}
+                      <img src={m.avatar_url ?? undefined} alt={m.full_name ?? 'TALK member'} className="size-16 rounded-full object-cover mx-auto mb-3" />
+                      <p className="font-bold text-sm truncate" style={{ color: N.text }}>{m.full_name}</p>
+                      {(m.title || m.company) && (
+                        <p className="text-xs mt-0.5 line-clamp-2" style={{ color: N.muted }}>
+                          {[m.title, m.company].filter(Boolean).join(' · ')}
+                        </p>
+                      )}
+                      <span className="mt-3 inline-flex items-center gap-1 text-[11px] font-bold" style={{ color: N.navyMid }}>
+                        <ExternalLink className="size-3" /> LinkedIn
+                      </span>
+                    </a>
+                  ))}
+                </div>
+              </div>
+            </ScrollReveal>
+          </div>
+        </section>
       )}
 
       {/* ── Upcoming Events ── */}
@@ -385,6 +523,52 @@ export default async function LandingPage() {
                 )
               })}
             </div>
+          </div>
+        </section>
+      )}
+
+      {/* ── Community photos ── */}
+      {communityPhotos.length > 0 && (
+        <section className="py-20 px-6 border-t" style={{ borderColor: N.border, background: N.cardBg }}>
+          <div className="max-w-6xl mx-auto">
+            <ScrollReveal className="text-center mb-10">
+              <h2 className="text-4xl font-black tracking-tight mb-4" style={{ color: N.text }}>Community moments.</h2>
+              <p className="text-lg max-w-xl mx-auto" style={{ color: N.muted }}>
+                Snapshots from TALK events, meetups, and classes — shared by our members.
+              </p>
+            </ScrollReveal>
+            <ScrollReveal>
+              <div className="overflow-hidden [mask-image:linear-gradient(90deg,transparent,black_4%,black_96%,transparent)]">
+                <div
+                  className="flex w-max gap-4 animate-marquee"
+                  style={{ '--marquee-duration': `${Math.max(50, communityPhotos.length * 6)}s` } as React.CSSProperties}
+                >
+                  {[...communityPhotos, ...communityPhotos].map((p, i) => (
+                    <div key={`${p.id}-${i}`} className="shrink-0 size-48 rounded-2xl overflow-hidden" style={{ background: N.pageBg }}>
+                      {/* eslint-disable-next-line @next/next/no-img-element */}
+                      <img src={p.url} alt={p.caption ?? 'TALK community photo'} className="size-full object-cover" />
+                    </div>
+                  ))}
+                </div>
+              </div>
+            </ScrollReveal>
+          </div>
+        </section>
+      )}
+
+      {/* ── TA News ── */}
+      {taNewsItems.length > 0 && (
+        <section className="py-20 px-6 border-t" style={{ borderColor: N.border, background: N.pageBg }}>
+          <div className="max-w-6xl mx-auto">
+            <ScrollReveal className="text-center mb-10">
+              <h2 className="text-4xl font-black tracking-tight mb-4" style={{ color: N.text }}>TA news, curated weekly.</h2>
+              <p className="text-lg max-w-xl mx-auto" style={{ color: N.muted }}>
+                The exact roundup our members get in their inbox every week — join TALK to read the rest.
+              </p>
+            </ScrollReveal>
+            <ScrollReveal>
+              <TaNewsTicker items={taNewsItems} ctaHref="/signup" />
+            </ScrollReveal>
           </div>
         </section>
       )}
