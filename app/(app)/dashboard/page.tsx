@@ -400,7 +400,7 @@ export default async function DashboardPage() {
   ];
 
   return (
-    <div className="p-6 max-w-7xl mx-auto space-y-6">
+    <div className="p-6 max-w-7xl mx-auto space-y-6 animate-in fade-in duration-700">
 
       {/* Admin-posted announcements */}
       {announcements.map((a) => (
