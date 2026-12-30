@@ -87,9 +87,12 @@ export default function CommunityPhotoCarousel({ photos }: { photos: CommunityPh
         })}
 
         {/* Hint that the banner itself is clickable, since nothing else
-            signals that besides the cursor on hover */}
+            signals that besides the cursor on hover. z-10 because the
+            dashboard's navy scrim/dot-grid/glow-orb overlays are siblings
+            rendered after this whole component, so without it they'd
+            paint on top and wash the hint out. */}
         <div
-          className="absolute top-3 left-4 flex items-center gap-1 text-white text-[11px] font-medium"
+          className="absolute top-3 left-4 z-10 flex items-center gap-1 text-white text-[11px] font-medium"
           style={{ textShadow: "0 1px 4px rgba(0,0,0,0.6)" }}
         >
           <ZoomIn className="size-3" />
