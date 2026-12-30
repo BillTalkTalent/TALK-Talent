@@ -65,7 +65,7 @@ export default function CommunityPhotoCarousel({ photos }: { photos: CommunityPh
                 isActive && (
                   <video
                     src={photo.image_url}
-                    className="size-full object-contain"
+                    className="size-full object-cover"
                     autoPlay
                     muted
                     loop
@@ -73,19 +73,12 @@ export default function CommunityPhotoCarousel({ photos }: { photos: CommunityPh
                   />
                 )
               ) : (
-                // object-contain, not object-cover: this banner is much
-                // wider than tall, and cover-cropping a normal group photo
-                // into that shape was slicing off heads and legs, sometimes
-                // leaving only torsos on screen — not acceptable for photos
-                // of people. Showing the whole photo, letterboxed against
-                // the banner's own navy background, guarantees nothing gets
-                // cropped out unexpectedly.
                 // eslint-disable-next-line @next/next/no-img-element
                 <img
                   src={photo.image_url}
                   alt=""
-                  className={`size-full object-contain transition-transform ease-out ${
-                    isActive ? "scale-105 duration-[6500ms]" : "scale-100 duration-0"
+                  className={`size-full object-cover transition-transform ease-out ${
+                    isActive ? "scale-110 duration-[6500ms]" : "scale-100 duration-0"
                   }`}
                 />
               )}
