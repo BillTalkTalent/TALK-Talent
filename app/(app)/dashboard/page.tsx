@@ -492,7 +492,7 @@ export default async function DashboardPage() {
         )}
 
         <div
-          className="relative max-w-md"
+          className="relative max-w-md animate-in fade-in duration-700"
           style={communityPhotos.length > 0 ? { textShadow: "0 1px 6px rgba(0,0,0,0.5)" } : undefined}
         >
           <p className="text-sm font-medium text-blue-300/70 mb-1">
