@@ -495,7 +495,7 @@ export default async function DashboardPage() {
           className="relative max-w-md animate-in fade-in duration-700"
           style={communityPhotos.length > 0 ? { textShadow: "0 1px 6px rgba(0,0,0,0.5)" } : undefined}
         >
-          <p className="text-sm font-medium text-blue-300/70 mb-1">
+          <p className="text-sm font-medium text-white mb-1">
             {new Date().toLocaleDateString("en-US", {
               weekday: "long",
               month: "long",
@@ -503,10 +503,10 @@ export default async function DashboardPage() {
               year: "numeric",
             })}
           </p>
-          <h1 className="text-3xl font-bold tracking-tight">
+          <h1 className="text-3xl font-bold tracking-tight text-white">
             <GreetingText firstName={firstName} />
           </h1>
-          <p className="text-white/60 mt-1.5 text-sm">
+          <p className="text-white mt-1.5 text-sm">
             Here&apos;s what&apos;s happening in the TALK community today.
           </p>
         </div>
