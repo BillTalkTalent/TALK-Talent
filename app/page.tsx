@@ -163,6 +163,9 @@ interface FeaturedMember {
 
 // "Meet our members" only shows members with both a photo and a LinkedIn
 // link on file — an incomplete profile would look broken in this format.
+// Avatars hosted on LinkedIn's own CDN are signed URLs that expire and
+// start 404ing, so this only trusts photos we actually have a stored copy
+// of (our own Supabase storage) — anything else is treated as "no photo".
 async function getFeaturedMembers(): Promise<FeaturedMember[]> {
   const admin = createAdminClient()
   const { data } = await admin
@@ -170,8 +173,7 @@ async function getFeaturedMembers(): Promise<FeaturedMember[]> {
     .select('id, full_name, avatar_url, linkedin_url, title, company')
     .eq('status', 'approved')
     .eq('is_bot', false)
-    .not('avatar_url', 'is', null)
-    .neq('avatar_url', '')
+    .like('avatar_url', '%/storage/v1/object/public/avatars/%')
     .not('linkedin_url', 'is', null)
     .neq('linkedin_url', '')
     .order('created_at', { ascending: false })
