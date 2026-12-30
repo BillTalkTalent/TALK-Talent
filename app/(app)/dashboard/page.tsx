@@ -431,12 +431,13 @@ export default async function DashboardPage() {
         {/* Full-bleed rotating community photo/video backdrop */}
         {communityPhotos.length > 0 && <CommunityPhotoCarousel photos={communityPhotos} />}
 
-        {/* Dark navy scrim so the greeting stays legible over any photo */}
+        {/* Navy scrim — dark over the text on the left so it stays legible,
+            fading out toward the right so the photo itself is actually visible */}
         <div
           className="absolute inset-0"
           style={{
             background: communityPhotos.length > 0
-              ? "linear-gradient(135deg, rgba(15,31,53,0.93) 0%, rgba(22,45,74,0.88) 45%, rgba(26,58,92,0.78) 100%)"
+              ? "linear-gradient(100deg, rgba(10,22,40,0.88) 0%, rgba(13,28,48,0.68) 30%, rgba(16,34,56,0.35) 60%, rgba(16,34,56,0.12) 100%)"
               : "linear-gradient(135deg, #0F1F35 0%, #162D4A 55%, #1A3A5C 100%)",
           }}
         />
@@ -457,7 +458,10 @@ export default async function DashboardPage() {
           </div>
         )}
 
-        <div className="relative">
+        <div
+          className="relative max-w-md"
+          style={communityPhotos.length > 0 ? { textShadow: "0 1px 6px rgba(0,0,0,0.5)" } : undefined}
+        >
           <p className="text-sm font-medium text-blue-300/70 mb-1">
             {new Date().toLocaleDateString("en-US", {
               weekday: "long",
@@ -469,10 +473,10 @@ export default async function DashboardPage() {
           <h1 className="text-3xl font-bold tracking-tight">
             {greeting}, {firstName}! 👋
           </h1>
-          <p className="text-white/60 mt-1.5 text-sm max-w-md">
+          <p className="text-white/60 mt-1.5 text-sm">
             Here&apos;s what&apos;s happening in the TALK community today.
           </p>
-          <div className="mt-5 max-w-lg">
+          <div className="mt-5">
             <AskTalkBar />
           </div>
         </div>
