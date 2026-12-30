@@ -9,6 +9,7 @@ export interface CommunityPhoto {
   caption: string | null;
   uploader_name: string | null;
   event_title: string | null;
+  media_type: "image" | "video";
 }
 
 export default function CommunityPhotoCarousel({ photos }: { photos: CommunityPhoto[] }) {
@@ -37,13 +38,26 @@ export default function CommunityPhotoCarousel({ photos }: { photos: CommunityPh
       onMouseEnter={() => setPaused(true)}
       onMouseLeave={() => setPaused(false)}
     >
-      {/* eslint-disable-next-line @next/next/no-img-element */}
-      <img
-        key={photo.id}
-        src={photo.image_url}
-        alt={photo.caption ?? "Community photo"}
-        className="absolute inset-0 size-full object-cover"
-      />
+      {photo.media_type === "video" ? (
+        <video
+          key={photo.id}
+          src={photo.image_url}
+          className="absolute inset-0 size-full object-cover"
+          autoPlay
+          muted
+          loop
+          playsInline
+          controls
+        />
+      ) : (
+        // eslint-disable-next-line @next/next/no-img-element
+        <img
+          key={photo.id}
+          src={photo.image_url}
+          alt={photo.caption ?? "Community photo"}
+          className="absolute inset-0 size-full object-cover"
+        />
+      )}
       <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-black/0 to-black/0" />
 
       {(photo.caption || photo.uploader_name) && (

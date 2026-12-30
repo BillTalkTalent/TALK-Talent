@@ -4,6 +4,7 @@ import { revalidatePath } from "next/cache";
 import { format } from "date-fns";
 import { Images, CheckCircle2, XCircle } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import AddMediaDialog from "./add-media-dialog";
 
 async function updatePhotoStatus(id: string, status: "approved" | "rejected", reviewerId: string) {
   "use server";
@@ -19,6 +20,7 @@ type CommunityPhoto = {
   id: string;
   image_path: string;
   caption: string | null;
+  media_type: "image" | "video";
   status: string;
   created_at: string;
   profiles: { full_name: string | null; email: string } | null;
@@ -47,12 +49,16 @@ export default async function AdminCommunityPhotosPage() {
     data: { user },
   } = await supabase.auth.getUser();
 
-  const { data } = await adminDb
-    .from("community_photos")
-    .select("id, image_path, caption, status, created_at, profiles!community_photos_user_id_fkey(full_name, email), events(title)")
-    .order("created_at", { ascending: false });
+  const [{ data }, { data: eventRows }] = await Promise.all([
+    adminDb
+      .from("community_photos")
+      .select("id, image_path, caption, media_type, status, created_at, profiles!community_photos_user_id_fkey(full_name, email), events(title)")
+      .order("created_at", { ascending: false }),
+    adminDb.from("events").select("id, title").order("event_date", { ascending: false }).limit(30),
+  ]);
 
   const photos: CommunityPhoto[] = data ?? [];
+  const eventOptions = (eventRows ?? []).map((e: { id: string; title: string }) => ({ id: e.id, title: e.title }));
   const pending = photos.filter((p) => p.status === "pending");
   const reviewed = photos.filter((p) => p.status !== "pending");
 
@@ -63,12 +69,20 @@ export default async function AdminCommunityPhotosPage() {
   function PhotoCard({ photo }: { photo: CommunityPhoto }) {
     return (
       <div className="rounded-xl border border-zinc-100 bg-white shadow-sm overflow-hidden flex gap-4 p-4">
-        {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img
-          src={photoUrl(photo.image_path)}
-          alt={photo.caption ?? "Submitted photo"}
-          className="size-24 rounded-lg object-cover shrink-0 bg-zinc-100"
-        />
+        {photo.media_type === "video" ? (
+          <video
+            src={photoUrl(photo.image_path)}
+            muted
+            className="size-24 rounded-lg object-cover shrink-0 bg-zinc-100"
+          />
+        ) : (
+          // eslint-disable-next-line @next/next/no-img-element
+          <img
+            src={photoUrl(photo.image_path)}
+            alt={photo.caption ?? "Submitted photo"}
+            className="size-24 rounded-lg object-cover shrink-0 bg-zinc-100"
+          />
+        )}
         <div className="min-w-0 flex-1 space-y-2">
           <div className="flex items-start justify-between gap-3 flex-wrap">
             <div>
@@ -110,12 +124,15 @@ export default async function AdminCommunityPhotosPage() {
 
   return (
     <div className="p-6 max-w-4xl mx-auto space-y-8">
-      <div className="flex items-center gap-2">
-        <Images className="size-5 text-zinc-700" />
-        <h1 className="text-xl font-bold text-zinc-900">Community Photos</h1>
+      <div className="flex items-center justify-between gap-3 flex-wrap">
+        <div className="flex items-center gap-2">
+          <Images className="size-5 text-zinc-700" />
+          <h1 className="text-xl font-bold text-zinc-900">Community Photos</h1>
+        </div>
+        <AddMediaDialog adminId={user?.id ?? ""} events={eventOptions} />
       </div>
       <p className="text-sm text-zinc-500 -mt-6">
-        Review member-submitted photos before they appear in the dashboard carousel.
+        Review member-submitted photos, or add your own photos and videos directly.
       </p>
 
       <section className="space-y-3">

@@ -175,7 +175,7 @@ export default async function DashboardPage() {
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
     (supabase as any)
       .from("community_photos")
-      .select("id, image_path, caption, profiles!community_photos_user_id_fkey(full_name), events(title)")
+      .select("id, image_path, caption, media_type, profiles!community_photos_user_id_fkey(full_name), events(title)")
       .eq("status", "approved")
       .order("created_at", { ascending: false })
       .limit(12),
@@ -349,6 +349,7 @@ export default async function DashboardPage() {
     id: string;
     image_path: string;
     caption: string | null;
+    media_type: "image" | "video";
     profiles: { full_name: string | null } | null;
     events: { title: string | null } | null;
   };
@@ -360,6 +361,7 @@ export default async function DashboardPage() {
     caption: p.caption,
     uploader_name: p.profiles?.full_name ?? null,
     event_title: p.events?.title ?? null,
+    media_type: p.media_type,
   }));
   const eventOptions = (eventOptionsResult.data ?? []).map((e) => ({ id: e.id, title: e.title }));
 
