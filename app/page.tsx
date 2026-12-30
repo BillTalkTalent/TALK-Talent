@@ -236,11 +236,6 @@ export default async function LandingPage() {
             </span>
           </div>
 
-          <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full border text-xs font-bold mb-8 tracking-wide uppercase" style={{ borderColor: `${N.navyMid}50`, background: `${N.navyMid}20`, color: '#93C5FD' }}>
-            <span className="size-1.5 rounded-full bg-blue-400 animate-pulse" />
-            Now accepting applications
-          </div>
-
           <h1 className="text-5xl sm:text-6xl lg:text-7xl font-black tracking-tight leading-[1.05] mb-6 text-white">
             The private community<br />
             <span style={{ background: `linear-gradient(90deg, ${N.red}, #F07058)`, WebkitBackgroundClip: 'text', WebkitTextFillColor: 'transparent' }}>
