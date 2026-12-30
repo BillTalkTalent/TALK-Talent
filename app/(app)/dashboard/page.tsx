@@ -440,23 +440,6 @@ export default async function DashboardPage() {
         {/* Blue glow orb */}
         <div className="absolute -top-10 -right-10 size-48 rounded-full opacity-20 blur-3xl" style={{ background: "radial-gradient(circle, #3B82F6, transparent)" }} />
         <div className="relative flex flex-col sm:flex-row sm:items-center gap-5">
-          {/* Community photos — square, left of the greeting */}
-          <div className="relative shrink-0">
-            {communityPhotos.length > 0 ? (
-              <CommunityPhotoCarousel photos={communityPhotos} />
-            ) : (
-              <div className="size-24 sm:size-28 rounded-xl border border-dashed border-white/25 flex flex-col items-center justify-center text-white/50 gap-1">
-                <Camera className="size-5" />
-                <span className="text-[10px] font-medium">No photos yet</span>
-              </div>
-            )}
-            {user && (
-              <div className="absolute -bottom-2 -right-2">
-                <SubmitPhotoDialog userId={user.id} events={eventOptions} compact />
-              </div>
-            )}
-          </div>
-
           <div className="min-w-0 flex-1">
             <p className="text-sm font-medium text-blue-300/70 mb-1">
               {new Date().toLocaleDateString("en-US", {
@@ -475,6 +458,23 @@ export default async function DashboardPage() {
             <div className="mt-5 max-w-lg">
               <AskTalkBar />
             </div>
+          </div>
+
+          {/* Community photos — square, right of the greeting */}
+          <div className="relative shrink-0 self-center sm:self-auto">
+            {communityPhotos.length > 0 ? (
+              <CommunityPhotoCarousel photos={communityPhotos} />
+            ) : (
+              <div className="size-32 sm:size-40 rounded-xl border border-dashed border-white/25 flex flex-col items-center justify-center text-white/50 gap-1">
+                <Camera className="size-6" />
+                <span className="text-xs font-medium">No photos yet</span>
+              </div>
+            )}
+            {user && (
+              <div className="absolute -bottom-2 -right-2">
+                <SubmitPhotoDialog userId={user.id} events={eventOptions} compact />
+              </div>
+            )}
           </div>
         </div>
       </div>

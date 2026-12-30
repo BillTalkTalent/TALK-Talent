@@ -38,7 +38,7 @@ export default function CommunityPhotoCarousel({ photos }: { photos: CommunityPh
 
   return (
     <div
-      className="relative overflow-hidden rounded-xl border border-white/15 size-24 sm:size-28 shrink-0 group"
+      className="relative overflow-hidden rounded-xl border border-white/15 size-32 sm:size-40 shrink-0 group"
       onMouseEnter={() => setPaused(true)}
       onMouseLeave={() => setPaused(false)}
       title={captionTitle || undefined}
@@ -69,23 +69,23 @@ export default function CommunityPhotoCarousel({ photos }: { photos: CommunityPh
             type="button"
             aria-label="Previous photo"
             onClick={() => goTo(index - 1)}
-            className="absolute left-0.5 top-1/2 -translate-y-1/2 size-5 rounded-full bg-black/40 text-white flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity hover:bg-black/60"
+            className="absolute left-1 top-1/2 -translate-y-1/2 size-6 rounded-full bg-black/40 text-white flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity hover:bg-black/60"
           >
-            <ChevronLeft className="size-3" />
+            <ChevronLeft className="size-3.5" />
           </button>
           <button
             type="button"
             aria-label="Next photo"
             onClick={() => goTo(index + 1)}
-            className="absolute right-0.5 top-1/2 -translate-y-1/2 size-5 rounded-full bg-black/40 text-white flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity hover:bg-black/60"
+            className="absolute right-1 top-1/2 -translate-y-1/2 size-6 rounded-full bg-black/40 text-white flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity hover:bg-black/60"
           >
-            <ChevronRight className="size-3" />
+            <ChevronRight className="size-3.5" />
           </button>
-          <div className="absolute bottom-1 left-1/2 -translate-x-1/2 flex items-center gap-0.5">
+          <div className="absolute bottom-1.5 left-1/2 -translate-x-1/2 flex items-center gap-1">
             {photos.map((p, i) => (
               <span
                 key={p.id}
-                className={`size-1 rounded-full ${i === index ? "bg-white" : "bg-white/40"}`}
+                className={`size-1.5 rounded-full ${i === index ? "bg-white" : "bg-white/40"}`}
               />
             ))}
           </div>

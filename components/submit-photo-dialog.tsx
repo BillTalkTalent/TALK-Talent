@@ -116,9 +116,9 @@ export default function SubmitPhotoDialog({
             <Button
               size="icon-sm"
               aria-label="Submit a photo"
-              className="rounded-full size-7 bg-black/50 hover:bg-black/70 text-white border border-white/20"
+              className="rounded-full size-8 bg-black/50 hover:bg-black/70 text-white border border-white/20"
             >
-              <Camera className="size-3.5" />
+              <Camera className="size-4" />
             </Button>
           ) : (
             <Button variant="outline" size="sm" className="gap-1.5">
