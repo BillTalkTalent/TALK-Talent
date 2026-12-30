@@ -14,7 +14,6 @@ import {
   BarChart2,
   Clock,
   Bell,
-  Camera,
 } from "lucide-react";
 import GettingStartedCard from "@/components/getting-started-card";
 import ForumFeed, { type FeedTopic } from "@/components/forum-feed";
@@ -429,6 +428,18 @@ export default async function DashboardPage() {
         className="relative overflow-hidden rounded-2xl p-8 text-white"
         style={{ background: "linear-gradient(135deg, #0F1F35 0%, #162D4A 55%, #1A3A5C 100%)" }}
       >
+        {/* Full-bleed rotating community photo/video backdrop */}
+        {communityPhotos.length > 0 && <CommunityPhotoCarousel photos={communityPhotos} />}
+
+        {/* Dark navy scrim so the greeting stays legible over any photo */}
+        <div
+          className="absolute inset-0"
+          style={{
+            background: communityPhotos.length > 0
+              ? "linear-gradient(135deg, rgba(15,31,53,0.93) 0%, rgba(22,45,74,0.88) 45%, rgba(26,58,92,0.78) 100%)"
+              : "linear-gradient(135deg, #0F1F35 0%, #162D4A 55%, #1A3A5C 100%)",
+          }}
+        />
         {/* Subtle dot grid */}
         <div
           className="absolute inset-0 opacity-[0.06]"
@@ -439,42 +450,30 @@ export default async function DashboardPage() {
         />
         {/* Blue glow orb */}
         <div className="absolute -top-10 -right-10 size-48 rounded-full opacity-20 blur-3xl" style={{ background: "radial-gradient(circle, #3B82F6, transparent)" }} />
-        <div className="relative flex flex-col sm:flex-row sm:items-center gap-5">
-          <div className="min-w-0 flex-1">
-            <p className="text-sm font-medium text-blue-300/70 mb-1">
-              {new Date().toLocaleDateString("en-US", {
-                weekday: "long",
-                month: "long",
-                day: "numeric",
-                year: "numeric",
-              })}
-            </p>
-            <h1 className="text-3xl font-bold tracking-tight">
-              {greeting}, {firstName}! 👋
-            </h1>
-            <p className="text-white/60 mt-1.5 text-sm max-w-md">
-              Here&apos;s what&apos;s happening in the TALK community today.
-            </p>
-            <div className="mt-5 max-w-lg">
-              <AskTalkBar />
-            </div>
-          </div>
 
-          {/* Community photos — square, right of the greeting */}
-          <div className="relative shrink-0 self-center sm:self-auto">
-            {communityPhotos.length > 0 ? (
-              <CommunityPhotoCarousel photos={communityPhotos} />
-            ) : (
-              <div className="size-32 sm:size-40 rounded-xl border border-dashed border-white/25 flex flex-col items-center justify-center text-white/50 gap-1">
-                <Camera className="size-6" />
-                <span className="text-xs font-medium">No photos yet</span>
-              </div>
-            )}
-            {user && (
-              <div className="absolute -bottom-2 -right-2">
-                <SubmitPhotoDialog userId={user.id} events={eventOptions} compact />
-              </div>
-            )}
+        {user && (
+          <div className="absolute top-4 right-4">
+            <SubmitPhotoDialog userId={user.id} events={eventOptions} compact />
+          </div>
+        )}
+
+        <div className="relative">
+          <p className="text-sm font-medium text-blue-300/70 mb-1">
+            {new Date().toLocaleDateString("en-US", {
+              weekday: "long",
+              month: "long",
+              day: "numeric",
+              year: "numeric",
+            })}
+          </p>
+          <h1 className="text-3xl font-bold tracking-tight">
+            {greeting}, {firstName}! 👋
+          </h1>
+          <p className="text-white/60 mt-1.5 text-sm max-w-md">
+            Here&apos;s what&apos;s happening in the TALK community today.
+          </p>
+          <div className="mt-5 max-w-lg">
+            <AskTalkBar />
           </div>
         </div>
       </div>

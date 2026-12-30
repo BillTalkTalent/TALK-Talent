@@ -1,7 +1,6 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { ChevronLeft, ChevronRight } from "lucide-react";
 
 export interface CommunityPhoto {
   id: string;
@@ -12,84 +11,84 @@ export interface CommunityPhoto {
   media_type: "image" | "video";
 }
 
+const ROTATE_MS = 6000;
+
+// Full-bleed, cross-fading backdrop for the dashboard hero banner. Renders
+// every approved photo stacked and absolutely positioned so transitions are
+// a pure opacity cross-fade with no load flash; only the active slide's
+// video actually plays, to avoid N videos running at once.
 export default function CommunityPhotoCarousel({ photos }: { photos: CommunityPhoto[] }) {
   const [index, setIndex] = useState(0);
-  const [paused, setPaused] = useState(false);
 
   useEffect(() => {
-    if (photos.length < 2 || paused) return;
+    if (photos.length < 2) return;
     const id = setInterval(() => {
       setIndex((i) => (i + 1) % photos.length);
-    }, 5000);
+    }, ROTATE_MS);
     return () => clearInterval(id);
-  }, [photos.length, paused]);
+  }, [photos.length]);
 
   if (photos.length === 0) return null;
 
-  const photo = photos[index];
-
-  function goTo(i: number) {
-    setIndex((i + photos.length) % photos.length);
-  }
-
-  const captionTitle = [photo.caption, photo.uploader_name, photo.event_title]
+  const active = photos[index];
+  const captionTitle = [active.caption, active.uploader_name, active.event_title]
     .filter(Boolean)
     .join(" · ");
 
   return (
-    <div
-      className="relative overflow-hidden rounded-xl border border-white/15 size-32 sm:size-40 shrink-0 group"
-      onMouseEnter={() => setPaused(true)}
-      onMouseLeave={() => setPaused(false)}
-      title={captionTitle || undefined}
-    >
-      {photo.media_type === "video" ? (
-        <video
-          key={photo.id}
-          src={photo.image_url}
-          className="absolute inset-0 size-full object-cover"
-          autoPlay
-          muted
-          loop
-          playsInline
-        />
-      ) : (
-        // eslint-disable-next-line @next/next/no-img-element
-        <img
-          key={photo.id}
-          src={photo.image_url}
-          alt={captionTitle || "Community photo"}
-          className="absolute inset-0 size-full object-cover"
-        />
+    <div className="absolute inset-0 overflow-hidden">
+      {photos.map((photo, i) => {
+        const isActive = i === index;
+        return (
+          <div
+            key={photo.id}
+            className={`absolute inset-0 transition-opacity duration-1000 ease-in-out ${
+              isActive ? "opacity-100" : "opacity-0"
+            }`}
+          >
+            {photo.media_type === "video" ? (
+              isActive && (
+                <video
+                  src={photo.image_url}
+                  className="size-full object-cover"
+                  autoPlay
+                  muted
+                  loop
+                  playsInline
+                />
+              )
+            ) : (
+              // eslint-disable-next-line @next/next/no-img-element
+              <img
+                src={photo.image_url}
+                alt=""
+                className={`size-full object-cover transition-transform ease-out ${
+                  isActive ? "scale-110 duration-[6500ms]" : "scale-100 duration-0"
+                }`}
+              />
+            )}
+          </div>
+        );
+      })}
+
+      {/* Current photo's attribution, tucked in the corner */}
+      {captionTitle && (
+        <div className="hidden sm:block absolute bottom-3 right-4 text-right text-white/60 text-[11px] max-w-[40%]">
+          {captionTitle}
+        </div>
       )}
 
       {photos.length > 1 && (
-        <>
-          <button
-            type="button"
-            aria-label="Previous photo"
-            onClick={() => goTo(index - 1)}
-            className="absolute left-1 top-1/2 -translate-y-1/2 size-6 rounded-full bg-black/40 text-white flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity hover:bg-black/60"
-          >
-            <ChevronLeft className="size-3.5" />
-          </button>
-          <button
-            type="button"
-            aria-label="Next photo"
-            onClick={() => goTo(index + 1)}
-            className="absolute right-1 top-1/2 -translate-y-1/2 size-6 rounded-full bg-black/40 text-white flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity hover:bg-black/60"
-          >
-            <ChevronRight className="size-3.5" />
-          </button>
-          <div className="absolute bottom-1.5 left-1/2 -translate-x-1/2 flex items-center gap-1">
-            {photos.map((p, i) => (
-              <span
-                key={p.id}
-                className={`size-1.5 rounded-full ${i === index ? "bg-white" : "bg-white/40"}`}
-              />
-            ))}
-          </div>
-        </>
+        <div className="absolute bottom-3 right-4 sm:bottom-auto sm:top-4 flex items-center gap-1">
+          {photos.map((p, i) => (
+            <span
+              key={p.id}
+              className={`size-1.5 rounded-full transition-all ${
+                i === index ? "bg-white w-3" : "bg-white/40"
+              }`}
+            />
+          ))}
+        </div>
       )}
     </div>
   );
