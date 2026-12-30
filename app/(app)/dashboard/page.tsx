@@ -16,6 +16,7 @@ import {
   Bell,
 } from "lucide-react";
 import GettingStartedCard from "@/components/getting-started-card";
+import GreetingText from "@/components/greeting-text";
 import ForumFeed, { type FeedTopic } from "@/components/forum-feed";
 import AnnouncementBanner, { type Announcement } from "@/components/announcement-banner";
 import CommunityPhotoCarousel, { type CommunityPhoto } from "@/components/community-photo-carousel";
@@ -384,9 +385,6 @@ export default async function DashboardPage() {
     .slice(0, 24);
 
   const firstName = profile?.full_name?.split(" ")[0] ?? "there";
-  const hour = new Date().getHours();
-  const greeting =
-    hour < 12 ? "Good morning" : hour < 17 ? "Good afternoon" : "Good evening";
 
   const stats = [
     {
@@ -504,7 +502,7 @@ export default async function DashboardPage() {
             })}
           </p>
           <h1 className="text-3xl font-bold tracking-tight">
-            {greeting}, {firstName}! 👋
+            <GreetingText firstName={firstName} />
           </h1>
           <p className="text-white/60 mt-1.5 text-sm">
             Here&apos;s what&apos;s happening in the TALK community today.
