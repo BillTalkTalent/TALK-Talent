@@ -476,6 +476,9 @@ export default async function DashboardPage() {
           <p className="text-white/60 mt-1.5 text-sm">
             Here&apos;s what&apos;s happening in the TALK community today.
           </p>
+          {/* Spacer matching the removed "Ask TALK" bar's height, so the
+              banner keeps its original size without reintroducing it. */}
+          <div className="mt-5 h-11" aria-hidden="true" />
         </div>
       </div>
 
