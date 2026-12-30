@@ -422,6 +422,19 @@ export default async function DashboardPage() {
   return (
     <div className="p-6 max-w-7xl mx-auto space-y-6 animate-in fade-in duration-700">
 
+      {/* Stat cards */}
+      <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
+        {stats.map((stat) => { const { label, value, icon: Icon, href } = stat; return (
+          <Link key={label} href={href}>
+            <div className="relative overflow-hidden rounded-2xl p-3.5 text-white cursor-pointer hover:scale-[1.02] transition-transform duration-150" style={stat.style}>
+              <Icon className="absolute right-3 top-3 size-6 text-white/20" />
+              <p className="text-2xl font-black leading-none">{value.toLocaleString()}</p>
+              <p className="mt-1 text-xs text-white/75 font-medium">{label}</p>
+            </div>
+          </Link>
+        )})}
+      </div>
+
       {/* Admin-posted announcements */}
       {announcements.map((a) => (
         <AnnouncementBanner key={a.id} announcement={a} />
@@ -507,19 +520,6 @@ export default async function DashboardPage() {
 
       {/* Getting started checklist — shown until all items done + dismissed */}
       <GettingStartedCard items={gettingStartedItems} />
-
-      {/* Stat cards */}
-      <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
-        {stats.map((stat) => { const { label, value, icon: Icon, href } = stat; return (
-          <Link key={label} href={href}>
-            <div className="relative overflow-hidden rounded-2xl p-5 text-white cursor-pointer hover:scale-[1.02] transition-transform duration-150" style={stat.style}>
-              <Icon className="absolute right-4 top-4 size-8 text-white/20" />
-              <p className="text-4xl font-black leading-none">{value.toLocaleString()}</p>
-              <p className="mt-2 text-sm text-white/75 font-medium">{label}</p>
-            </div>
-          </Link>
-        )})}
-      </div>
 
       {/* Main two-column grid: Forum (left) + Events (right) */}
       <div className="grid gap-5 lg:grid-cols-2">
