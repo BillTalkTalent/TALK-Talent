@@ -72,6 +72,7 @@ export default async function AdminLayout({ children }: { children: React.ReactN
           { href: '/admin/newsletter',    label: 'Newsletter' },
           { href: '/admin/email',         label: 'Email Members' },
           { href: '/admin/forum',          label: 'Forum' },
+          { href: '/admin/community-photos', label: 'Community Photos' },
           { href: '/admin/news-brief',    label: 'News Brief' },
           { href: '/admin/suggestions',   label: 'Suggestions & Invites' },
           { href: '/admin/activity',      label: 'Activity' },

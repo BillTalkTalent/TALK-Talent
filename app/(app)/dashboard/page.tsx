@@ -14,11 +14,14 @@ import {
   BarChart2,
   Clock,
   Bell,
+  Camera,
 } from "lucide-react";
 import GettingStartedCard from "@/components/getting-started-card";
 import ForumFeed, { type FeedTopic } from "@/components/forum-feed";
 import AnnouncementBanner, { type Announcement } from "@/components/announcement-banner";
 import AskTalkBar from "@/components/ask-talk-bar";
+import CommunityPhotoCarousel, { type CommunityPhoto } from "@/components/community-photo-carousel";
+import SubmitPhotoDialog from "@/components/submit-photo-dialog";
 
 export default async function DashboardPage() {
   const supabase = await createClient();
@@ -71,6 +74,8 @@ export default async function DashboardPage() {
     unreadNotificationsResult,
     announcementsResult,
     myDismissalsResult,
+    communityPhotosResult,
+    eventOptionsResult,
   ] = await Promise.all([
     supabase.from("profiles").select("*").eq("id", user?.id ?? "").single(),
     supabase
@@ -166,6 +171,20 @@ export default async function DashboardPage() {
       .from("announcement_dismissals")
       .select("announcement_id")
       .eq("user_id", user?.id ?? ""),
+    // Approved community photos for the dashboard carousel
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    (supabase as any)
+      .from("community_photos")
+      .select("id, image_path, caption, profiles!community_photos_user_id_fkey(full_name), events(title)")
+      .eq("status", "approved")
+      .order("created_at", { ascending: false })
+      .limit(12),
+    // Events to tag in the photo-submission form
+    supabase
+      .from("events")
+      .select("id, title")
+      .order("event_date", { ascending: false })
+      .limit(30),
   ]);
 
   const unreadCount = unreadNotificationsResult.count ?? 0;
@@ -325,6 +344,25 @@ export default async function DashboardPage() {
     rsvpCountMap[guestRsvp.event_id] = (rsvpCountMap[guestRsvp.event_id] ?? 0) + 1;
   }
 
+  // Community photo carousel: resolve storage paths to public URLs
+  type CommunityPhotoRow = {
+    id: string;
+    image_path: string;
+    caption: string | null;
+    profiles: { full_name: string | null } | null;
+    events: { title: string | null } | null;
+  };
+  const communityPhotos: CommunityPhoto[] = (
+    (communityPhotosResult.data ?? []) as CommunityPhotoRow[]
+  ).map((p) => ({
+    id: p.id,
+    image_url: supabase.storage.from("community-photos").getPublicUrl(p.image_path).data.publicUrl,
+    caption: p.caption,
+    uploader_name: p.profiles?.full_name ?? null,
+    event_title: p.events?.title ?? null,
+  }));
+  const eventOptions = (eventOptionsResult.data ?? []).map((e) => ({ id: e.id, title: e.title }));
+
   const firstName = profile?.full_name?.split(" ")[0] ?? "there";
   const hour = new Date().getHours();
   const greeting =
@@ -419,6 +457,31 @@ export default async function DashboardPage() {
           </div>
         </div>
       </div>
+
+      {/* Community photo carousel */}
+      {(communityPhotos.length > 0 || !!user) && (
+        <div className="space-y-2">
+          <div className="flex items-center justify-between">
+            <div className="flex items-center gap-2.5">
+              <div className="size-7 rounded-lg bg-[#E8503A]/15 flex items-center justify-center">
+                <Camera className="size-3.5 text-[#E8503A]" />
+              </div>
+              <span className="text-sm font-semibold text-foreground">Community Moments</span>
+            </div>
+            {user && <SubmitPhotoDialog userId={user.id} events={eventOptions} />}
+          </div>
+          {communityPhotos.length > 0 ? (
+            <CommunityPhotoCarousel photos={communityPhotos} />
+          ) : (
+            <div className="rounded-2xl border border-dashed border-border bg-card px-5 py-8 text-center">
+              <Camera className="size-8 text-muted-foreground/40 mx-auto mb-2" />
+              <p className="text-sm text-muted-foreground">
+                No community photos yet — be the first to share one!
+              </p>
+            </div>
+          )}
+        </div>
+      )}
 
       {/* Getting started checklist — shown until all items done + dismissed */}
       <GettingStartedCard items={gettingStartedItems} />
