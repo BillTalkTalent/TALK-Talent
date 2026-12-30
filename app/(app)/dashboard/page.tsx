@@ -20,6 +20,8 @@ import ForumFeed, { type FeedTopic } from "@/components/forum-feed";
 import AnnouncementBanner, { type Announcement } from "@/components/announcement-banner";
 import CommunityPhotoCarousel, { type CommunityPhoto } from "@/components/community-photo-carousel";
 import SubmitPhotoDialog from "@/components/submit-photo-dialog";
+import TaNewsTicker from "@/components/ta-news-ticker";
+import { parseIndustryNewsItems } from "@/lib/newsletter-news-items";
 
 export default async function DashboardPage() {
   const supabase = await createClient();
@@ -74,6 +76,7 @@ export default async function DashboardPage() {
     myDismissalsResult,
     communityPhotosResult,
     eventOptionsResult,
+    recentNewslettersResult,
   ] = await Promise.all([
     supabase.from("profiles").select("*").eq("id", user?.id ?? "").single(),
     supabase
@@ -183,6 +186,15 @@ export default async function DashboardPage() {
       .select("id, title")
       .order("event_date", { ascending: false })
       .limit(30),
+    // Recent sent newsletters — their Industry News sections are parsed
+    // below into individual article cards for the TA News ticker.
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    (supabase as any)
+      .from("newsletters")
+      .select("sections_json")
+      .eq("status", "sent")
+      .order("sent_at", { ascending: false })
+      .limit(8),
   ]);
 
   const unreadCount = unreadNotificationsResult.count ?? 0;
@@ -363,6 +375,14 @@ export default async function DashboardPage() {
   }));
   const eventOptions = (eventOptionsResult.data ?? []).map((e) => ({ id: e.id, title: e.title }));
 
+  // TA News ticker: flatten each recent newsletter's Industry News section
+  // into individual article cards, newest newsletter first.
+  const taNewsItems = (
+    (recentNewslettersResult.data ?? []) as { sections_json: { industry_news?: string } | null }[]
+  )
+    .flatMap((nl) => parseIndustryNewsItems(nl.sections_json?.industry_news))
+    .slice(0, 24);
+
   const firstName = profile?.full_name?.split(" ")[0] ?? "there";
   const hour = new Date().getHours();
   const greeting =
@@ -481,6 +501,9 @@ export default async function DashboardPage() {
           <div className="mt-5 h-11" aria-hidden="true" />
         </div>
       </div>
+
+      {/* TA News — scrolling headlines pulled from recent newsletters */}
+      <TaNewsTicker items={taNewsItems} />
 
       {/* Getting started checklist — shown until all items done + dismissed */}
       <GettingStartedCard items={gettingStartedItems} />
