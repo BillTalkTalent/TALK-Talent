@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react";
 import { Dialog, DialogClose, DialogContent } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
-import { X } from "lucide-react";
+import { X, ZoomIn } from "lucide-react";
 
 export interface CommunityPhoto {
   id: string;
@@ -65,7 +65,7 @@ export default function CommunityPhotoCarousel({ photos }: { photos: CommunityPh
                 isActive && (
                   <video
                     src={photo.image_url}
-                    className="size-full object-cover object-top"
+                    className="size-full object-cover"
                     autoPlay
                     muted
                     loop
@@ -73,14 +73,11 @@ export default function CommunityPhotoCarousel({ photos }: { photos: CommunityPh
                   />
                 )
               ) : (
-                // Biased toward the top of the frame rather than dead-center —
-                // member photos are rarely square, and center-cropping a tall
-                // portrait into this wide a banner was cutting off faces.
                 // eslint-disable-next-line @next/next/no-img-element
                 <img
                   src={photo.image_url}
                   alt=""
-                  className={`size-full object-cover object-top transition-transform ease-out ${
+                  className={`size-full object-cover transition-transform ease-out ${
                     isActive ? "scale-110 duration-[6500ms]" : "scale-100 duration-0"
                   }`}
                 />
@@ -88,6 +85,13 @@ export default function CommunityPhotoCarousel({ photos }: { photos: CommunityPh
             </div>
           );
         })}
+
+        {/* Hint that the banner itself is clickable, since nothing else
+            signals that besides the cursor on hover */}
+        <div className="absolute top-3 left-4 flex items-center gap-1 text-white/70 text-[11px] font-medium">
+          <ZoomIn className="size-3" />
+          Click to view
+        </div>
 
         {/* Current photo's attribution, tucked in the corner */}
         {captionTitle && (
