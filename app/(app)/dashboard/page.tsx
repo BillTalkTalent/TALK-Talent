@@ -439,51 +439,45 @@ export default async function DashboardPage() {
         />
         {/* Blue glow orb */}
         <div className="absolute -top-10 -right-10 size-48 rounded-full opacity-20 blur-3xl" style={{ background: "radial-gradient(circle, #3B82F6, transparent)" }} />
-        <div className="relative">
-          <p className="text-sm font-medium text-blue-300/70 mb-1">
-            {new Date().toLocaleDateString("en-US", {
-              weekday: "long",
-              month: "long",
-              day: "numeric",
-              year: "numeric",
-            })}
-          </p>
-          <h1 className="text-3xl font-bold tracking-tight">
-            {greeting}, {firstName}! 👋
-          </h1>
-          <p className="text-white/60 mt-1.5 text-sm max-w-md">
-            Here&apos;s what&apos;s happening in the TALK community today.
-          </p>
-          <div className="mt-5 max-w-lg">
-            <AskTalkBar />
+        <div className="relative flex flex-col sm:flex-row sm:items-center gap-5">
+          {/* Community photos — square, left of the greeting */}
+          <div className="relative shrink-0">
+            {communityPhotos.length > 0 ? (
+              <CommunityPhotoCarousel photos={communityPhotos} />
+            ) : (
+              <div className="size-24 sm:size-28 rounded-xl border border-dashed border-white/25 flex flex-col items-center justify-center text-white/50 gap-1">
+                <Camera className="size-5" />
+                <span className="text-[10px] font-medium">No photos yet</span>
+              </div>
+            )}
+            {user && (
+              <div className="absolute -bottom-2 -right-2">
+                <SubmitPhotoDialog userId={user.id} events={eventOptions} compact />
+              </div>
+            )}
+          </div>
+
+          <div className="min-w-0 flex-1">
+            <p className="text-sm font-medium text-blue-300/70 mb-1">
+              {new Date().toLocaleDateString("en-US", {
+                weekday: "long",
+                month: "long",
+                day: "numeric",
+                year: "numeric",
+              })}
+            </p>
+            <h1 className="text-3xl font-bold tracking-tight">
+              {greeting}, {firstName}! 👋
+            </h1>
+            <p className="text-white/60 mt-1.5 text-sm max-w-md">
+              Here&apos;s what&apos;s happening in the TALK community today.
+            </p>
+            <div className="mt-5 max-w-lg">
+              <AskTalkBar />
+            </div>
           </div>
         </div>
       </div>
-
-      {/* Community photo carousel */}
-      {(communityPhotos.length > 0 || !!user) && (
-        <div className="space-y-2">
-          <div className="flex items-center justify-between">
-            <div className="flex items-center gap-2.5">
-              <div className="size-7 rounded-lg bg-[#E8503A]/15 flex items-center justify-center">
-                <Camera className="size-3.5 text-[#E8503A]" />
-              </div>
-              <span className="text-sm font-semibold text-foreground">Community Moments</span>
-            </div>
-            {user && <SubmitPhotoDialog userId={user.id} events={eventOptions} />}
-          </div>
-          {communityPhotos.length > 0 ? (
-            <CommunityPhotoCarousel photos={communityPhotos} />
-          ) : (
-            <div className="rounded-2xl border border-dashed border-border bg-card px-5 py-8 text-center">
-              <Camera className="size-8 text-muted-foreground/40 mx-auto mb-2" />
-              <p className="text-sm text-muted-foreground">
-                No community photos yet — be the first to share one!
-              </p>
-            </div>
-          )}
-        </div>
-      )}
 
       {/* Getting started checklist — shown until all items done + dismissed */}
       <GettingStartedCard items={gettingStartedItems} />

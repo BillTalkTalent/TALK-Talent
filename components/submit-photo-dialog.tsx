@@ -26,9 +26,11 @@ const MAX_FILE_BYTES = 8 * 1024 * 1024;
 export default function SubmitPhotoDialog({
   userId,
   events,
+  compact,
 }: {
   userId: string;
   events: EventOption[];
+  compact?: boolean;
 }) {
   const router = useRouter();
   const [open, setOpen] = useState(false);
@@ -110,10 +112,20 @@ export default function SubmitPhotoDialog({
     <Dialog open={open} onOpenChange={handleOpenChange}>
       <DialogTrigger
         render={
-          <Button variant="outline" size="sm" className="gap-1.5">
-            <Camera className="size-3.5" />
-            Submit a photo
-          </Button>
+          compact ? (
+            <Button
+              size="icon-sm"
+              aria-label="Submit a photo"
+              className="rounded-full size-7 bg-black/50 hover:bg-black/70 text-white border border-white/20"
+            >
+              <Camera className="size-3.5" />
+            </Button>
+          ) : (
+            <Button variant="outline" size="sm" className="gap-1.5">
+              <Camera className="size-3.5" />
+              Submit a photo
+            </Button>
+          )
         }
       />
       <DialogContent className="sm:max-w-md">
