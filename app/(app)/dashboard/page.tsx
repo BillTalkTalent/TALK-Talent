@@ -431,9 +431,10 @@ export default async function DashboardPage() {
         {communityPhotos.length > 0 && <CommunityPhotoCarousel photos={communityPhotos} />}
 
         {/* Navy scrim — dark over the text on the left so it stays legible,
-            fading out toward the right so the photo itself is actually visible */}
+            fading out toward the right so the photo itself is actually visible.
+            pointer-events-none so clicks pass through to the photo backdrop below. */}
         <div
-          className="absolute inset-0"
+          className="absolute inset-0 pointer-events-none"
           style={{
             background: communityPhotos.length > 0
               ? "linear-gradient(100deg, rgba(10,22,40,0.88) 0%, rgba(13,28,48,0.68) 30%, rgba(16,34,56,0.35) 60%, rgba(16,34,56,0.12) 100%)"
@@ -442,14 +443,14 @@ export default async function DashboardPage() {
         />
         {/* Subtle dot grid */}
         <div
-          className="absolute inset-0 opacity-[0.06]"
+          className="absolute inset-0 opacity-[0.06] pointer-events-none"
           style={{
             backgroundImage: "radial-gradient(circle, white 1px, transparent 1px)",
             backgroundSize: "20px 20px",
           }}
         />
         {/* Blue glow orb */}
-        <div className="absolute -top-10 -right-10 size-48 rounded-full opacity-20 blur-3xl" style={{ background: "radial-gradient(circle, #3B82F6, transparent)" }} />
+        <div className="absolute -top-10 -right-10 size-48 rounded-full opacity-20 blur-3xl pointer-events-none" style={{ background: "radial-gradient(circle, #3B82F6, transparent)" }} />
 
         {user && (
           <div className="absolute top-4 right-4">

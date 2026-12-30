@@ -1,6 +1,9 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { Dialog, DialogClose, DialogContent } from "@/components/ui/dialog";
+import { Button } from "@/components/ui/button";
+import { X } from "lucide-react";
 
 export interface CommunityPhoto {
   id: string;
@@ -16,9 +19,11 @@ const ROTATE_MS = 6000;
 // Full-bleed, cross-fading backdrop for the dashboard hero banner. Renders
 // every approved photo stacked and absolutely positioned so transitions are
 // a pure opacity cross-fade with no load flash; only the active slide's
-// video actually plays, to avoid N videos running at once.
+// video actually plays, to avoid N videos running at once. Clicking the
+// banner opens whichever photo was showing at that moment, full-size.
 export default function CommunityPhotoCarousel({ photos }: { photos: CommunityPhoto[] }) {
   const [index, setIndex] = useState(0);
+  const [lightboxPhoto, setLightboxPhoto] = useState<CommunityPhoto | null>(null);
 
   useEffect(() => {
     if (photos.length < 2) return;
@@ -36,60 +41,121 @@ export default function CommunityPhotoCarousel({ photos }: { photos: CommunityPh
     .join(" · ");
 
   return (
-    <div className="absolute inset-0 overflow-hidden">
-      {photos.map((photo, i) => {
-        const isActive = i === index;
-        return (
-          <div
-            key={photo.id}
-            className={`absolute inset-0 transition-opacity duration-1000 ease-in-out ${
-              isActive ? "opacity-100" : "opacity-0"
-            }`}
-          >
-            {photo.media_type === "video" ? (
-              isActive && (
-                <video
+    <>
+      <div
+        className="absolute inset-0 overflow-hidden cursor-pointer"
+        role="button"
+        tabIndex={0}
+        aria-label="View this community photo full-size"
+        onClick={() => setLightboxPhoto(active)}
+        onKeyDown={(e) => {
+          if (e.key === "Enter" || e.key === " ") setLightboxPhoto(active);
+        }}
+      >
+        {photos.map((photo, i) => {
+          const isActive = i === index;
+          return (
+            <div
+              key={photo.id}
+              className={`absolute inset-0 transition-opacity duration-1000 ease-in-out ${
+                isActive ? "opacity-100" : "opacity-0"
+              }`}
+            >
+              {photo.media_type === "video" ? (
+                isActive && (
+                  <video
+                    src={photo.image_url}
+                    className="size-full object-cover"
+                    autoPlay
+                    muted
+                    loop
+                    playsInline
+                  />
+                )
+              ) : (
+                // eslint-disable-next-line @next/next/no-img-element
+                <img
                   src={photo.image_url}
-                  className="size-full object-cover"
-                  autoPlay
-                  muted
-                  loop
-                  playsInline
+                  alt=""
+                  className={`size-full object-cover transition-transform ease-out ${
+                    isActive ? "scale-110 duration-[6500ms]" : "scale-100 duration-0"
+                  }`}
                 />
-              )
+              )}
+            </div>
+          );
+        })}
+
+        {/* Current photo's attribution, tucked in the corner */}
+        {captionTitle && (
+          <div className="hidden sm:block absolute bottom-3 right-4 text-right text-white/60 text-[11px] max-w-[40%]">
+            {captionTitle}
+          </div>
+        )}
+
+        {photos.length > 1 && (
+          <div className="absolute bottom-3 right-4 sm:bottom-auto sm:top-4 flex items-center gap-1">
+            {photos.map((p, i) => (
+              <span
+                key={p.id}
+                className={`size-1.5 rounded-full transition-all ${
+                  i === index ? "bg-white w-3" : "bg-white/40"
+                }`}
+              />
+            ))}
+          </div>
+        )}
+      </div>
+
+      <Dialog open={!!lightboxPhoto} onOpenChange={(open) => !open && setLightboxPhoto(null)}>
+        <DialogContent className="sm:max-w-2xl p-0 overflow-hidden bg-black" showCloseButton={false}>
+          <DialogClose
+            render={
+              <Button
+                variant="ghost"
+                size="icon-sm"
+                className="absolute top-2 right-2 z-10 text-white hover:bg-white/15 hover:text-white"
+              />
+            }
+          >
+            <X />
+            <span className="sr-only">Close</span>
+          </DialogClose>
+          {lightboxPhoto &&
+            (lightboxPhoto.media_type === "video" ? (
+              <video
+                src={lightboxPhoto.image_url}
+                className="w-full max-h-[75vh] object-contain"
+                controls
+                autoPlay
+              />
             ) : (
               // eslint-disable-next-line @next/next/no-img-element
               <img
-                src={photo.image_url}
-                alt=""
-                className={`size-full object-cover transition-transform ease-out ${
-                  isActive ? "scale-110 duration-[6500ms]" : "scale-100 duration-0"
-                }`}
+                src={lightboxPhoto.image_url}
+                alt={
+                  [lightboxPhoto.caption, lightboxPhoto.uploader_name, lightboxPhoto.event_title]
+                    .filter(Boolean)
+                    .join(" · ") || "Community photo"
+                }
+                className="w-full max-h-[75vh] object-contain"
               />
+            ))}
+          {lightboxPhoto &&
+            (lightboxPhoto.caption || lightboxPhoto.uploader_name || lightboxPhoto.event_title) && (
+              <div className="px-4 py-3 bg-zinc-900 text-white">
+                {lightboxPhoto.caption && (
+                  <p className="text-sm font-medium">{lightboxPhoto.caption}</p>
+                )}
+                <p className="text-xs text-white/60 mt-0.5">
+                  {[lightboxPhoto.uploader_name, lightboxPhoto.event_title]
+                    .filter(Boolean)
+                    .join(" · ")}
+                </p>
+              </div>
             )}
-          </div>
-        );
-      })}
-
-      {/* Current photo's attribution, tucked in the corner */}
-      {captionTitle && (
-        <div className="hidden sm:block absolute bottom-3 right-4 text-right text-white/60 text-[11px] max-w-[40%]">
-          {captionTitle}
-        </div>
-      )}
-
-      {photos.length > 1 && (
-        <div className="absolute bottom-3 right-4 sm:bottom-auto sm:top-4 flex items-center gap-1">
-          {photos.map((p, i) => (
-            <span
-              key={p.id}
-              className={`size-1.5 rounded-full transition-all ${
-                i === index ? "bg-white w-3" : "bg-white/40"
-              }`}
-            />
-          ))}
-        </div>
-      )}
-    </div>
+        </DialogContent>
+      </Dialog>
+    </>
   );
 }
