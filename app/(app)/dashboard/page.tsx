@@ -423,13 +423,13 @@ export default async function DashboardPage() {
     <div className="p-6 max-w-7xl mx-auto space-y-6 animate-in fade-in duration-700">
 
       {/* Stat cards */}
-      <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
+      <div className="grid grid-cols-4 gap-2 sm:gap-4">
         {stats.map((stat) => { const { label, value, icon: Icon, href } = stat; return (
           <Link key={label} href={href}>
-            <div className="relative overflow-hidden rounded-2xl p-3.5 text-white cursor-pointer hover:scale-[1.02] transition-transform duration-150" style={stat.style}>
-              <Icon className="absolute right-3 top-3 size-6 text-white/20" />
-              <p className="text-2xl font-black leading-none">{value.toLocaleString()}</p>
-              <p className="mt-1 text-xs text-white/75 font-medium">{label}</p>
+            <div className="relative overflow-hidden rounded-xl sm:rounded-2xl p-2.5 sm:p-3.5 text-white cursor-pointer hover:scale-[1.02] transition-transform duration-150" style={stat.style}>
+              <Icon className="absolute right-2 top-2 sm:right-3 sm:top-3 size-4 sm:size-6 text-white/20" />
+              <p className="text-base sm:text-2xl font-black leading-none">{value.toLocaleString()}</p>
+              <p className="mt-1 text-[10px] sm:text-xs leading-tight text-white/75 font-medium line-clamp-2">{label}</p>
             </div>
           </Link>
         )})}
