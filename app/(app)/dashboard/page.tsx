@@ -470,7 +470,7 @@ export default async function DashboardPage() {
           className="absolute inset-0 pointer-events-none"
           style={{
             background: communityPhotos.length > 0
-              ? "linear-gradient(to top, rgba(10,22,40,0.85) 0%, rgba(10,22,40,0.45) 35%, rgba(10,22,40,0) 70%), linear-gradient(to right, rgba(10,22,40,0.5) 0%, rgba(10,22,40,0) 45%)"
+              ? "linear-gradient(to top, rgba(10,22,40,0.65) 0%, rgba(10,22,40,0.3) 30%, rgba(10,22,40,0) 60%), linear-gradient(to right, rgba(10,22,40,0.35) 0%, rgba(10,22,40,0) 40%)"
               : "linear-gradient(135deg, #0F1F35 0%, #162D4A 55%, #1A3A5C 100%)",
           }}
         />
